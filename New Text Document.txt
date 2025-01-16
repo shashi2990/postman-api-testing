@@ -1,0 +1,13 @@
+
+
+==========================================
+
+Jenkins execution cmd -
+
+	newman run "G: \\POSTMAN\\Import\\CI-CD.postman_collection.json" -e "G: \\POSTMAN\\Import\\Local API.postman_environment.json"
+
+==========================================
+To diable Unicode -
+			--disable-unicode
+
+==========================================
