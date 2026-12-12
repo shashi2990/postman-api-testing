@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+newman/
+reports/
+node_modules/

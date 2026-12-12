@@ -1,164 +1,161 @@
 {
-	"info": {
-		"_postman_id": "f70dff9e-4e4e-4914-b84c-3470441dde69",
-		"name": "CI-CD",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "10736508",
-		"_collection_link": "https://api-testing-5838.postman.co/workspace/API-testing-Workspace~b78693f1-e557-4826-8407-95cb4efdd56e/collection/10736508-f70dff9e-4e4e-4914-b84c-3470441dde69?action=share&source=collection_link&creator=10736508"
-	},
-	"item": [
-		{
-			"name": "CreateNewPerson",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"verify person details\",function(){",
-							"    var responseBody = pm.response.json();",
-							"    console.log(responseBody);",
-							"    // pm.globals.set(\"pid\",responseBody[\"id\"]);",
-							"    pm.collectionVariables.set(\"pid\",responseBody[\"id\"]);",
-							"    pm.environment.set(\"pid\",responseBody[\"id\"])",
-							"})",
-							"",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"firstname\": \"Rohit\",\n    \"lastname\": \"K\",\n    \"id\": 189,\n    \"Address\": \"Pune\",\n    \"mobileno\": 3672386578263587\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "http://{{baseUrl}}/persons",
-					"protocol": "http",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"persons"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "GetPersonDetails",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Body matches string\", function () {",
-							"    pm.expect(pm.response.text()).to.include(\"firstname\");",
-							"});"
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://{{baseUrl}}/persons/{{pid}}",
-					"protocol": "http",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"persons",
-						"{{pid}}"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "PartiallyUpdate",
-			"request": {
-				"method": "PATCH",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n      \"firstname\": \"Car\",\n      \"lastname\": \"Maharashtra\",\n      \"id\": 4,\n      \"Address\": \"Pune\",\n      \"mobileno\": 28364823\n    }",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "http://{{baseUrl}}/persons/{{pid}}",
-					"protocol": "http",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"persons",
-						"{{pid}}"
-					]
-				}
-			},
-			"response": [],
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"type": "text/javascript",
-						"exec": [
-							"pm.test(\"PATCH returns a successful status\", function () {",
-							"    pm.expect(pm.response.code).to.be.within(200, 299);",
-							"});"
-						]
-					}
-				}
-			]
-		},
-		{
-			"name": "DeletePerson",
-			"request": {
-				"method": "DELETE",
-				"header": [],
-				"url": {
-					"raw": "http://{{baseUrl}}/persons/{{pid}}",
-					"protocol": "http",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"persons",
-						"{{pid}}"
-					]
-				}
-			},
-			"response": [],
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"type": "text/javascript",
-						"exec": [
-							"pm.test(\"DELETE returns a successful status\", function () {",
-							"    pm.expect(pm.response.code).to.be.within(200, 299);",
-							"});"
-						]
-					}
-				}
-			]
-		}
-	]
+  "info": {
+    "_postman_id": "f70dff9e-4e4e-4914-b84c-3470441dde69",
+    "name": "CI-CD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "CreateNewPerson",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+              "pm.test('Created ID exists', () => { const id = pm.response.json().id; pm.expect(id).to.not.be.oneOf([null, undefined, '']); pm.collectionVariables.set('pid', id); pm.environment.set('pid', id); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Example{{$randomInt}}\",\n  \"lastname\": \"Synthetic\",\n  \"id\": \"{{$randomInt}}\",\n  \"Address\": \"Example City\",\n  \"mobileno\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://{{baseUrl}}/persons",
+          "protocol": "http",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "persons"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetPersonDetails",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Person retrieved', () => pm.response.to.have.status(200));",
+              "pm.test('ID matches', () => pm.expect(String(pm.response.json().id)).to.eql(String(pm.environment.get('pid'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://{{baseUrl}}/persons/{{pid}}",
+          "protocol": "http",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "persons",
+            "{{pid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PartiallyUpdate",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"ExampleUpdated\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://{{baseUrl}}/persons/{{pid}}",
+          "protocol": "http",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "persons",
+            "{{pid}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Person updated', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+              "pm.test('Updated name matches when a body is returned', () => { if (pm.response.code === 200) pm.expect(pm.response.json().firstname).to.eql('ExampleUpdated'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DeletePerson",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://{{baseUrl}}/persons/{{pid}}",
+          "protocol": "http",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "persons",
+            "{{pid}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Person deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }
