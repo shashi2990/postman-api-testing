@@ -113,7 +113,20 @@
 					]
 				}
 			},
-			"response": []
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"PATCH returns a successful status\", function () {",
+							"    pm.expect(pm.response.code).to.be.within(200, 299);",
+							"});"
+						]
+					}
+				}
+			]
 		},
 		{
 			"name": "DeletePerson",
@@ -132,7 +145,20 @@
 					]
 				}
 			},
-			"response": []
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"DELETE returns a successful status\", function () {",
+							"    pm.expect(pm.response.code).to.be.within(200, 299);",
+							"});"
+						]
+					}
+				}
+			]
 		}
 	]
 }
