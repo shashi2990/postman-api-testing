@@ -128,6 +128,37 @@
       ]
     },
     {
+      "name": "VerifyPersistedUpdate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Updated person retrieved', () => pm.response.to.have.status(200));",
+              "pm.test('ID and updated name persisted', () => { const person = pm.response.json(); pm.expect(String(person.id)).to.eql(String(pm.environment.get('pid'))); pm.expect(person.firstname).to.eql('ExampleUpdated'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://{{baseUrl}}/persons/{{pid}}",
+          "protocol": "http",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "persons",
+            "{{pid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "DeletePerson",
       "request": {
         "method": "DELETE",
@@ -156,6 +187,36 @@
           }
         }
       ]
+    },
+    {
+      "name": "VerifyDeletedPerson",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deleted person is no longer retrievable', () => pm.expect(pm.response.code).to.be.oneOf([404, 410]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://{{baseUrl}}/persons/{{pid}}",
+          "protocol": "http",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "persons",
+            "{{pid}}"
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }
