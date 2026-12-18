@@ -7,7 +7,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,4 +15,42 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/validate_collection.py
+      - name: Validate collection structure
+        id: validation
+        run: python scripts/validate_collection.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Newman
+        id: deps
+        run: npm install --global newman@6.2.1
+      - name: Execute Postman collection against disposable local API
+        id: tests
+        run: |
+          mkdir -p ci-results
+          python ci/mock_api.py &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/health; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3000/health
+          newman run "CI-CD.postman_collection.json" -e "Local API.postman_environment.json" --env-var "baseUrl=127.0.0.1:3000" --reporters cli,junit --reporter-junit-export ci-results/newman.xml
+      - name: Publish CI report
+        if: always()
+        run: >-
+          python ci/report_results.py --scope "Postman CRUD assertions against a disposable mock API; not the production API"
+          --check "Collection structure=${{ steps.validation.outcome }}"
+          --check "Newman installation=${{ steps.deps.outcome }}"
+          --check "CRUD collection execution=${{ steps.tests.outcome }}"
+          --junit "ci-results/newman.xml"
+      - name: Upload CI results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-results
+          path: |
+            ci-results/
+          if-no-files-found: warn
+          retention-days: 14
